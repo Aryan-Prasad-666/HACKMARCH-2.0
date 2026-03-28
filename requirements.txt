@@ -1,0 +1,10 @@
+flask
+langgraph
+langchain-groq
+langchain-cohere
+langchain-community
+langchain
+chromadb
+sentence-transformers
+sarvamai
+python-dotenv

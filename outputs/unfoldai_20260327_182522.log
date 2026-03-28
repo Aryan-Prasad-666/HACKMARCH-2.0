@@ -1,0 +1,20 @@
+2026-03-27 18:26:13,828 | INFO | NEW QUERY | what is deep learning?
+2026-03-27 18:26:13,852 | INFO | GENERATOR | Depth: 0 | Query: what is deep learning?
+2026-03-27 18:26:15,389 | INFO | GENERATOR | Attempt 1
+2026-03-27 18:26:20,290 | INFO | GENERATOR | Success
+2026-03-27 18:26:20,295 | INFO | CRITIC | Analyzing draft at depth 0
+2026-03-27 18:26:20,299 | INFO | CRITIC | Attempt 1
+2026-03-27 18:26:23,142 | INFO | CRITIC | Success
+2026-03-27 18:26:23,147 | INFO | CRITIC | Found 12 concepts, 0 confusion points
+2026-03-27 18:26:23,153 | INFO | TEACHER | Explaining 12 concepts
+2026-03-27 18:26:23,155 | INFO | TEACHER | Attempt 1
+2026-03-27 18:26:26,948 | INFO | TEACHER | Success
+2026-03-27 18:26:26,951 | INFO | TEACHER | Generated explanations for 6 concepts
+2026-03-27 18:26:26,953 | INFO | VALIDATOR | Checking quality
+2026-03-27 18:26:26,954 | INFO | VALIDATOR | Attempt 1
+2026-03-27 18:26:29,028 | INFO | VALIDATOR | Success
+2026-03-27 18:26:29,030 | INFO | VALIDATOR | Confidence: 0.9 | Scores: {'Simplicity': 0.7, 'Correctness': 1.0, 'Completeness': 0.8, 'Non-Repetitiveness': 1.0, 'Concept Coverage': 1.0}
+2026-03-27 18:26:29,034 | INFO | CONTROLLER | Finalizing (conf=0.9, thresh=0.85, iter=0)
+2026-03-27 18:26:29,036 | INFO | FINALIZE | Confidence: 0.9
+2026-03-27 18:26:29,039 | INFO | SUMMARIZER | Attempt 1
+2026-03-27 18:26:38,779 | INFO | SUMMARIZER | Success

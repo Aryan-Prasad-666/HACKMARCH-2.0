@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UnfoldAI — Recursive Understanding Engine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- MERMAID CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <svg viewBox="0 0 40 40" class="unfold-logo">
+                            <defs>
+                                <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#6366f1"/>
+                                    <stop offset="50%" stop-color="#8b5cf6"/>
+                                    <stop offset="100%" stop-color="#a78bfa"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M20 4 L36 12 L36 28 L20 36 L4 28 L4 12 Z" fill="none" stroke="url(#logoGrad)" stroke-width="2"/>
+                            <path d="M20 10 L30 16 L30 24 L20 30 L10 24 L10 16 Z" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" opacity="0.6"/>
+                            <circle cx="20" cy="20" r="4" fill="url(#logoGrad)"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-name">UnfoldAI</h1>
+                        <span class="brand-tag">Recursive Understanding</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Pipeline</div>
+                <button class="nav-item active" onclick="switchSection('answer', this)">
+                    <div class="nav-icon"><i class="fas fa-star"></i></div>
+                    <span>Answer</span>
+                </button>
+                <button class="nav-item" onclick="switchSection('graph', this)">
+                    <div class="nav-icon graph-icon"><i class="fas fa-project-diagram"></i></div>
+                    <span>Concept Graph</span>
+                    {% if concepts %}<span class="nav-badge">{{ (concepts or [])|length }}</span>{% endif %}
+                </button>
+                <button class="nav-item" onclick="switchSection('explore', this)">
+                    <div class="nav-icon"><i class="fas fa-microscope"></i></div>
+                    <span>Deep Explore</span>
+                </button>
+
+                <div class="nav-section-label">Agents</div>
+                <button class="nav-item" onclick="switchSection('generator', this)">
+                    <div class="nav-icon gen-icon"><i class="fas fa-bolt"></i></div>
+                    <span>Generator</span>
+                </button>
+                <button class="nav-item" onclick="switchSection('critic', this)">
+                    <div class="nav-icon crit-icon"><i class="fas fa-magnifying-glass"></i></div>
+                    <span>Critic</span>
+                </button>
+                <button class="nav-item" onclick="switchSection('teacher', this)">
+                    <div class="nav-icon teach-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <span>Teacher</span>
+                </button>
+                <button class="nav-item" onclick="switchSection('validator', this)">
+                    <div class="nav-icon val-icon"><i class="fas fa-shield-halved"></i></div>
+                    <span>Validator</span>
+                </button>
+                <button class="nav-item" onclick="switchSection('summary', this)">
+                    <div class="nav-icon sum-icon"><i class="fas fa-scroll"></i></div>
+                    <span>Summary</span>
+                </button>
+                {% if refinement_outputs %}
+                <button class="nav-item" onclick="switchSection('refinements', this)">
+                    <div class="nav-icon ref-icon"><i class="fas fa-arrows-rotate"></i></div>
+                    <span>Refinements</span>
+                    <span class="nav-badge">{{ (refinement_outputs or [])|length }}</span>
+                </button>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="engine-status">
+                    <div class="status-dot"></div>
+                    <span>RUE Engine Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main-content">
+
+            <!-- Top Bar -->
+            <div class="topbar">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <div class="topbar-title">UnfoldAI</div>
+                <div class="topbar-pipeline">
+                    <span class="pipe-step"><i class="fas fa-bolt"></i></span>
+                    <span class="pipe-arrow">→</span>
+                    <span class="pipe-step"><i class="fas fa-magnifying-glass"></i></span>
+                    <span class="pipe-arrow">→</span>
+                    <span class="pipe-step"><i class="fas fa-graduation-cap"></i></span>
+                    <span class="pipe-arrow">→</span>
+                    <span class="pipe-step"><i class="fas fa-shield-halved"></i></span>
+                </div>
+            </div>
+
+            <!-- Query Input -->
+            <section class="query-section">
+                <form method="POST" action="/unfoldai" id="queryForm">
+                    <div class="query-container">
+                        <div class="query-input-wrap">
+                            <div class="input-glow"></div>
+                            <textarea name="query" id="queryInput" placeholder="What would you like to understand deeply?" rows="2">{{ query or '' }}</textarea>
+                            <div class="query-actions">
+                                <div class="iter-selector">
+                                    <label><i class="fas fa-layer-group"></i></label>
+                                    <input type="range" id="maxIterations" name="max_iterations" min="1" max="7" value="3">
+                                    <span id="iterationValue" class="iter-val">3</span>
+                                </div>
+                                <button type="submit" class="query-submit" id="submitBtn">
+                                    <span>Unfold</span>
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Loading -->
+            <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+                <div class="loading-card">
+                    <div class="loading-hexagon">
+                        <div class="hex-ring"></div>
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Unfolding Understanding</h3>
+                    <div class="loading-pipeline">
+                        <div class="load-step active" id="ls1"><div class="ls-bar"></div><span>Generating</span></div>
+                        <div class="load-step" id="ls2"><div class="ls-bar"></div><span>Extracting Concepts</span></div>
+                        <div class="load-step" id="ls3"><div class="ls-bar"></div><span>Teaching</span></div>
+                        <div class="load-step" id="ls4"><div class="ls-bar"></div><span>Validating</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error -->
+            {% if error %}
+            <div class="error-banner">
+                <i class="fas fa-triangle-exclamation"></i>
+                <span>{{ error }}</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-xmark"></i></button>
+            </div>
+            {% endif %}
+
+            <!-- Results -->
+            {% if has_results %}
+            <div class="results-wrap">
+
+                <!-- Metrics Bar -->
+                <div class="metrics-bar">
+                    <div class="metric-item confidence-metric">
+                        <div class="metric-ring">
+                            <svg viewBox="0 0 80 80">
+                                <defs>
+                                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#a78bfa"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(99,102,241,0.1)" stroke-width="5"/>
+                                <circle cx="40" cy="40" r="34" fill="none" stroke="url(#ringGrad)" stroke-width="5"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="{{ (confidence or 0) * 213.6 }} 213.6"
+                                    transform="rotate(-90 40 40)"/>
+                            </svg>
+                            <span class="metric-value">{{ "%.0f"|format((confidence or 0) * 100) }}%</span>
+                        </div>
+                        <span class="metric-label">Confidence</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-number">{{ iteration or 0 }}</span>
+                        <span class="metric-label">Iterations</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-number">{{ (concepts or [])|length }}</span>
+                        <span class="metric-label">Concepts</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-number">{{ (refinement_outputs or [])|length }}</span>
+                        <span class="metric-label">Refinements</span>
+                    </div>
+                </div>
+
+                <!-- Content Sections -->
+                <div class="content-sections">
+
+                    <!-- Answer -->
+                    <section class="content-section active" id="section-answer">
+                        <div class="section-header">
+                            <h2><i class="fas fa-star"></i> Final Answer</h2>
+                            <button class="action-btn" onclick="copyContent('answerBody')"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="section-body rendered-content" id="answerBody">{{ final_answer }}</div>
+
+                        {% if concepts %}
+                        <div class="concepts-strip">
+                            <div class="strip-header">
+                                <h3><i class="fas fa-puzzle-piece"></i> Key Concepts</h3>
+                                <span class="strip-hint">Click to explore deeper</span>
+                            </div>
+                            <div class="concept-chips">
+                                {% for c in concepts %}
+                                <button class="chip chip-{{ c.difficulty }}"
+                                    data-concept="{{ c.term }}" data-difficulty="{{ c.difficulty }}" data-depth="1"
+                                    onclick="exploreConcept(this)">
+                                    <span class="chip-dot"></span>
+                                    <span class="chip-text">{{ c.term }}</span>
+                                    {% if c.category and c.category != 'general' %}
+                                    <span class="chip-category">{{ c.category }}</span>
+                                    {% endif %}
+                                    <i class="fas fa-chevron-right chip-arrow"></i>
+                                </button>
+                                {% endfor %}
+                            </div>
+                            <div class="difficulty-key">
+                                <span><span class="key-dot easy"></span>Easy</span>
+                                <span><span class="key-dot medium"></span>Medium</span>
+                                <span><span class="key-dot hard"></span>Hard</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </section>
+
+                    <!-- Concept Graph (Mermaid) -->
+                    <section class="content-section" id="section-graph">
+                        <div class="section-header">
+                            <h2><i class="fas fa-project-diagram"></i> Concept Graph</h2>
+                            <div class="graph-controls">
+                                <button class="action-btn" onclick="zoomGraph('in')"><i class="fas fa-magnifying-glass-plus"></i></button>
+                                <button class="action-btn" onclick="zoomGraph('out')"><i class="fas fa-magnifying-glass-minus"></i></button>
+                                <button class="action-btn" onclick="zoomGraph('reset')"><i class="fas fa-expand"></i> Fit</button>
+                                <button class="action-btn" onclick="downloadGraphSVG()"><i class="fas fa-download"></i> SVG</button>
+                            </div>
+                        </div>
+                        <div class="graph-body">
+                            <div class="graph-scroll-container" id="graphScrollContainer">
+                                <div class="mermaid-wrapper" id="mermaidWrapper">
+                                    <pre class="mermaid" id="mermaidGraph">{{ mermaid_code or '' }}</pre>
+                                </div>
+                            </div>
+                            <div class="graph-legend-bar">
+                                <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>Query</div>
+                                <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Easy</div>
+                                <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Medium</div>
+                                <div class="legend-item"><div class="legend-dot" style="background:#f43f5e"></div>Hard</div>
+                                <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;border:2px solid #a78bfa"></div>Explored</div>
+                                <div class="legend-item"><span style="color:var(--text-3);font-size:0.7rem">── contains</span></div>
+                                <div class="legend-item"><span style="color:var(--text-3);font-size:0.7rem">╌╌ related</span></div>
+                                <div class="legend-item"><span style="color:var(--text-3);font-size:0.7rem">══ deepens</span></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Deep Explore -->
+                    <section class="content-section" id="section-explore">
+                        <div class="section-header">
+                            <h2><i class="fas fa-microscope"></i> Deep Exploration</h2>
+                            <div class="breadcrumb-trail" id="breadcrumbTrail">
+                                <span class="crumb root-crumb">Root</span>
+                            </div>
+                        </div>
+                        <div class="explore-body" id="exploreBody">
+                            <div class="explore-empty">
+                                <i class="fas fa-hand-pointer"></i>
+                                <p>Click any concept to start exploring</p>
+                                <span>Each concept runs the full AI pipeline recursively</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Generator -->
+                    <section class="content-section" id="section-generator">
+                        <div class="section-header">
+                            <h2><i class="fas fa-bolt"></i> Generator Output</h2>
+                            <span class="agent-badge gen-badge">Step 1</span>
+                        </div>
+                        <div class="section-body rendered-content">{{ generator_output }}</div>
+                    </section>
+
+                    <!-- Critic -->
+                    <section class="content-section" id="section-critic">
+                        <div class="section-header">
+                            <h2><i class="fas fa-magnifying-glass"></i> Critic Analysis</h2>
+                            <span class="agent-badge crit-badge">Step 2</span>
+                        </div>
+                        <div class="section-body rendered-content">{{ critic_output }}</div>
+                    </section>
+
+                    <!-- Teacher -->
+                    <section class="content-section" id="section-teacher">
+                        <div class="section-header">
+                            <h2><i class="fas fa-graduation-cap"></i> Teacher</h2>
+                            <span class="agent-badge teach-badge">Step 3</span>
+                        </div>
+                        <div class="section-body rendered-content">{{ teacher_output }}</div>
+                    </section>
+
+                    <!-- Validator -->
+                    <section class="content-section" id="section-validator">
+                        <div class="section-header">
+                            <h2><i class="fas fa-shield-halved"></i> Validator</h2>
+                            <span class="agent-badge val-badge">Step 4</span>
+                        </div>
+                        <div class="section-body rendered-content">{{ validator_output }}</div>
+                    </section>
+
+                    <!-- Summary -->
+                    <section class="content-section" id="section-summary">
+                        <div class="section-header">
+                            <h2><i class="fas fa-scroll"></i> Summary</h2>
+                        </div>
+                        <div class="section-body rendered-content">{{ summary }}</div>
+                    </section>
+
+                    <!-- Refinements -->
+                    {% if refinement_outputs %}
+                    <section class="content-section" id="section-refinements">
+                        <div class="section-header">
+                            <h2><i class="fas fa-arrows-rotate"></i> Refinements</h2>
+                        </div>
+                        <div class="section-body">
+                            {% for ref in refinement_outputs %}
+                            <div class="refinement-card">
+                                <div class="ref-header"><span class="ref-badge">Iteration {{ loop.index }}</span></div>
+                                <div class="ref-content rendered-content">{{ ref }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Hidden data -->
+            <input type="hidden" id="sessionId" value="{{ session_id or '' }}">
+            <input type="hidden" id="parentAnswer" value="{{ final_answer|e if final_answer else '' }}">
+            {% endif %}
+
+        </main>
+    </div>
+
+    <!-- Store mermaid code for JS access -->
+    {% if has_results and mermaid_code %}
+    <script id="mermaidSource" type="text/plain">{{ mermaid_code }}</script>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

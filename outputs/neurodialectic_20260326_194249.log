@@ -1,0 +1,56 @@
+2026-03-26 19:45:39,233 | INFO | NEW QUERY | should ai be used in healthcare?
+2026-03-26 19:45:39,250 | INFO | GENERATOR | Depth: 0 | Query: should ai be used in healthcare?
+2026-03-26 19:45:40,441 | INFO | GENERATOR | Attempt 1
+2026-03-26 19:45:46,620 | INFO | GENERATOR | Success
+2026-03-26 19:45:46,622 | INFO | CRITIC | Analyzing draft at depth 0
+2026-03-26 19:45:46,623 | INFO | CRITIC | Attempt 1
+2026-03-26 19:45:50,424 | INFO | CRITIC | Success
+2026-03-26 19:45:50,428 | INFO | CRITIC | Found 10 concepts, 0 confusion points
+2026-03-26 19:45:50,431 | INFO | TEACHER | Explaining 10 concepts
+2026-03-26 19:45:50,434 | INFO | TEACHER | Attempt 1
+2026-03-26 19:45:55,166 | INFO | TEACHER | Success
+2026-03-26 19:45:55,168 | INFO | TEACHER | Generated explanations for 6 concepts
+2026-03-26 19:45:55,171 | INFO | VALIDATOR | Checking quality
+2026-03-26 19:45:55,172 | INFO | VALIDATOR | Attempt 1
+2026-03-26 19:45:57,009 | INFO | VALIDATOR | Success
+2026-03-26 19:45:57,011 | INFO | VALIDATOR | Confidence: 0.6 | Scores: {'Simplicity': 0.7, 'Correctness': 0.9, 'Completeness': 0.4, 'Non-Repetitiveness': 0.9, 'Concept Coverage': 0.6}
+2026-03-26 19:45:57,014 | INFO | CONTROLLER | Refining (confidence=0.6, threshold=0.85, iter=0)
+2026-03-26 19:45:57,016 | INFO | REFINE | Iteration 1
+2026-03-26 19:45:57,018 | INFO | REFINE | Attempt 1
+2026-03-26 19:46:02,805 | INFO | REFINE | Success
+2026-03-26 19:46:02,807 | INFO | CRITIC | Analyzing draft at depth 0
+2026-03-26 19:46:02,810 | INFO | CRITIC | Attempt 1
+2026-03-26 19:46:05,112 | INFO | CRITIC | Success
+2026-03-26 19:46:05,113 | INFO | CRITIC | Found 10 concepts, 0 confusion points
+2026-03-26 19:46:05,117 | INFO | TEACHER | Explaining 10 concepts
+2026-03-26 19:46:05,119 | INFO | TEACHER | Attempt 1
+2026-03-26 19:46:09,326 | INFO | TEACHER | Success
+2026-03-26 19:46:09,327 | INFO | TEACHER | Generated explanations for 6 concepts
+2026-03-26 19:46:09,330 | INFO | VALIDATOR | Checking quality
+2026-03-26 19:46:09,330 | INFO | VALIDATOR | Attempt 1
+2026-03-26 19:46:10,944 | INFO | VALIDATOR | Success
+2026-03-26 19:46:10,946 | INFO | VALIDATOR | Confidence: 0.8 | Scores: {'Simplicity': 0.9, 'Correctness': 1.0, 'Completeness': 0.6, 'Non-Repetitiveness': 1.0, 'Concept Coverage': 0.8}
+2026-03-26 19:46:10,947 | INFO | CONTROLLER | Finalizing (confidence=0.8, threshold=0.85, iter=1)
+2026-03-26 19:46:10,949 | INFO | FINALIZE | Confidence: 0.8
+2026-03-26 19:46:10,951 | INFO | SUMMARIZER | Attempt 1
+2026-03-26 19:46:24,895 | INFO | SUMMARIZER | Success
+2026-03-26 19:46:34,048 | INFO | RECURSIVE EXPLORE | Concept: 'Patient Monitoring & Early Warning' | Depth: 1
+2026-03-26 19:46:34,061 | INFO | GENERATOR | Depth: 1 | Query: Explain the concept: Patient Monitoring & Early Warning
+2026-03-26 19:46:34,099 | INFO | GENERATOR | Attempt 1
+2026-03-26 19:46:37,584 | INFO | GENERATOR | Success
+2026-03-26 19:46:37,586 | INFO | CRITIC | Analyzing draft at depth 1
+2026-03-26 19:46:37,588 | INFO | CRITIC | Attempt 1
+2026-03-26 19:46:40,212 | INFO | CRITIC | Success
+2026-03-26 19:46:40,214 | INFO | CRITIC | Found 10 concepts, 0 confusion points
+2026-03-26 19:46:40,217 | INFO | TEACHER | Explaining 10 concepts
+2026-03-26 19:46:40,218 | INFO | TEACHER | Attempt 1
+2026-03-26 19:46:44,202 | INFO | TEACHER | Success
+2026-03-26 19:46:44,203 | INFO | TEACHER | Generated explanations for 6 concepts
+2026-03-26 19:46:44,205 | INFO | VALIDATOR | Checking quality
+2026-03-26 19:46:44,207 | INFO | VALIDATOR | Attempt 1
+2026-03-26 19:46:45,717 | INFO | VALIDATOR | Success
+2026-03-26 19:46:45,718 | INFO | VALIDATOR | Confidence: 0.95 | Scores: {'Simplicity': 0.8, 'Correctness': 0.9, 'Completeness': 0.8, 'Non-Repetitiveness': 0.9, 'Concept Coverage': 0.8}
+2026-03-26 19:46:45,720 | INFO | CONTROLLER | Finalizing (confidence=0.95, threshold=0.7999999999999999, iter=0)
+2026-03-26 19:46:45,722 | INFO | FINALIZE | Confidence: 0.95
+2026-03-26 19:46:45,724 | INFO | SUMMARIZER | Attempt 1
+2026-03-26 19:46:52,896 | INFO | SUMMARIZER | Success
